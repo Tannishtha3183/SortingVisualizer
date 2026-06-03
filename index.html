@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SortCraft — Clean Sorting Visualizer</title>
+    <!-- Modern Typography and Code Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 1. SIDEBAR CONTROLS -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo-wrap">
+                    <!-- Inline SVG Logo (Sorting Network Icon) -->
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="logo-svg">
+                        <line x1="18" y1="20" x2="18" y2="4"></line>
+                        <line x1="12" y1="20" x2="12" y2="10"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                        <path d="M6 14l6-4 6-6"></path>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>SortCraft</h1>
+                    <span>Minimalist Visualizer</span>
+                </div>
+            </div>
+
+            <!-- Mode Selector -->
+            <div class="control-group">
+                <h3>Visualizer Mode</h3>
+                <div class="toggle-buttons">
+                    <button class="btn-toggle active" id="btn-mode-single" data-mode="single">Single View</button>
+                    <button class="btn-toggle" id="btn-mode-race" data-mode="race">Race Mode</button>
+                    <button class="btn-toggle" id="btn-mode-studio" data-mode="studio">Code Studio</button>
+                </div>
+            </div>
+
+            <!-- Algorithm Selection -->
+            <div class="control-group" id="algo-selection-group">
+                <h3>Algorithm</h3>
+                <select class="custom-select" id="select-algo-primary">
+                    <optgroup label="Comparison Sorts">
+                        <option value="bubble">Bubble Sort</option>
+                        <option value="selection">Selection Sort</option>
+                        <option value="insertion">Insertion Sort</option>
+                        <option value="merge">Merge Sort</option>
+                        <option value="quick">Quick Sort</option>
+                        <option value="heap">Heap Sort</option>
+                    </optgroup>
+                    <optgroup label="Non-Comparison Sorts">
+                        <option value="counting">Counting Sort</option>
+                        <option value="radix">Radix Sort</option>
+                        <option value="bucket">Bucket Sort</option>
+                    </optgroup>
+                    <optgroup label="Advanced & Hybrid">
+                        <option value="timsort">Timsort</option>
+                        <option value="shell">Shell Sort</option>
+                        <option value="comb">Comb Sort</option>
+                        <option value="introsort">Introsort</option>
+                    </optgroup>
+                    <optgroup label="Esoteric & Educational">
+                        <option value="cocktail">Cocktail Sort</option>
+                        <option value="gnome">Gnome Sort</option>
+                        <option value="bogo">Bogo Sort</option>
+                        <option value="bitonic">Bitonic Sort</option>
+                    </optgroup>
+                </select>
+                
+                <div class="race-only-control hidden" id="race-algo-secondary-wrap">
+                    <h3>Algorithm 2 (Secondary)</h3>
+                    <select class="custom-select" id="select-algo-secondary">
+                        <optgroup label="Comparison Sorts">
+                            <option value="quick" selected>Quick Sort</option>
+                            <option value="bubble">Bubble Sort</option>
+                            <option value="selection">Selection Sort</option>
+                            <option value="insertion">Insertion Sort</option>
+                            <option value="merge">Merge Sort</option>
+                            <option value="heap">Heap Sort</option>
+                        </optgroup>
+                        <optgroup label="Non-Comparison Sorts">
+                            <option value="counting">Counting Sort</option>
+                            <option value="radix">Radix Sort</option>
+                            <option value="bucket">Bucket Sort</option>
+                        </optgroup>
+                        <optgroup label="Advanced & Hybrid">
+                            <option value="timsort">Timsort</option>
+                            <option value="shell">Shell Sort</option>
+                            <option value="comb">Comb Sort</option>
+                            <option value="introsort">Introsort</option>
+                        </optgroup>
+                        <optgroup label="Esoteric & Educational">
+                            <option value="cocktail">Cocktail Sort</option>
+                            <option value="gnome">Gnome Sort</option>
+                            <option value="bogo">Bogo Sort</option>
+                            <option value="bitonic">Bitonic Sort</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Array Configuration -->
+            <div class="control-group">
+                <h3>Array Setup</h3>
+                <div class="slider-item">
+                    <div class="slider-labels">
+                        <label for="slider-array-size">Array Size</label>
+                        <strong id="label-array-size">24</strong>
+                    </div>
+                    <input type="range" class="custom-slider" id="slider-array-size" min="8" max="64" value="24">
+                </div>
+
+                <div class="slider-item">
+                    <div class="slider-labels">
+                        <label for="slider-speed">Animation Speed</label>
+                        <strong id="label-speed">Normal</strong>
+                    </div>
+                    <input type="range" class="custom-slider" id="slider-speed" min="1" max="200" value="10">
+                </div>
+
+                <div class="select-item">
+                    <label for="select-array-type">Array Type</label>
+                    <select class="custom-select short" id="select-array-type">
+                        <option value="random">Randomized</option>
+                        <option value="reversed">Reversed</option>
+                        <option value="nearly-sorted">Nearly Sorted</option>
+                        <option value="few-unique">Few Unique</option>
+                    </select>
+                </div>
+
+                <div class="select-item" style="margin-top: 4px;">
+                    <label for="select-visual-type">Visual Type</label>
+                    <select class="custom-select short" id="select-visual-type">
+                        <option value="bars">Bar Chart</option>
+                        <option value="tiles" selected>Block Tiles</option>
+                    </select>
+                </div>
+
+                <div class="select-item" style="margin-top: 4px;">
+                    <label for="select-dataset-type">Dataset Type</label>
+                    <select class="custom-select short" id="select-dataset-type">
+                        <option value="numeric">Numeric</option>
+                        <option value="alphabetic">Alphabetic</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Custom Input Box -->
+            <div class="control-group">
+                <h3><label for="input-custom-array">Custom Values / Words</label></h3>
+                <input type="text" class="custom-input" id="input-custom-array" placeholder="e.g., 23, 45, 12, 89" value="23, 45, 12, 89">
+                <span class="input-help">Enter comma-separated numbers (10-99) or a single word.</span>
+                <button class="btn-secondary w-full" id="btn-apply-custom">Load Custom Values</button>
+            </div>
+
+            <!-- Audio Control -->
+            <div class="control-group">
+                <h3>Audio Synth</h3>
+                <button class="btn-mute muted" id="btn-audio-toggle">
+                    <span class="audio-icon-wrap">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="audio-off-svg">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </span>
+                    <span id="audio-text">Audio Off</span>
+                </button>
+                
+                <div class="audio-controls-sub" id="audio-sliders-wrap">
+                    <div class="slider-item" style="margin-top: 6px;">
+                        <div class="slider-labels">
+                            <label for="slider-volume">Synth Volume</label>
+                            <strong id="label-volume">50%</strong>
+                        </div>
+                        <input type="range" class="custom-slider" id="slider-volume" min="0" max="100" value="50">
+                    </div>
+
+                    <div class="select-item" style="margin-top: 6px;">
+                        <label for="select-waveform">Waveform</label>
+                        <select class="custom-select short" id="select-waveform">
+                            <option value="triangle" selected>Triangle</option>
+                            <option value="sine">Sine</option>
+                            <option value="sawtooth">Sawtooth</option>
+                            <option value="square">Square</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simple Status Bar -->
+            <div class="status-panel">
+                <h4>System Status</h4>
+                <div class="status-text" id="status-display">Visualizer ready. Click 'Sort' to begin.</div>
+            </div>
+        </aside>
+
+        <!-- 2. MAIN VISUALIZATION STAGE -->
+        <main class="main-stage">
+            <header class="app-header">
+                <div class="header-left">
+                    <h2 id="view-title">Sorting Visualizer</h2>
+                </div>
+                <div class="header-right actions">
+                    <button class="btn-action primary" id="btn-action-generate">Generate Array</button>
+                    
+                    <!-- Play button with SVG -->
+                    <button class="btn-action accent" id="btn-action-sort">
+                        <span class="btn-icon">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                        </span>
+                        Sort Array
+                    </button>
+                    
+
+
+                    <!-- Manual Step Backward button -->
+                    <button class="btn-action info" id="btn-action-step-back" disabled>
+                        <span class="btn-icon">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="19 20 9 12 19 4 19 20"></polygon>
+                                <line x1="5" y1="5" x2="5" y2="19"></line>
+                            </svg>
+                        </span>
+                        Step Back
+                    </button>
+
+                    <!-- Manual Step Forward button -->
+                    <button class="btn-action info" id="btn-action-step-forward" disabled>
+                        <span class="btn-icon">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                                <line x1="19" y1="5" x2="19" y2="19"></line>
+                            </svg>
+                        </span>
+                        Step Fwd
+                    </button>
+                </div>
+            </header>
+
+            <div class="arena-layout" id="arena-container">
+                <!-- VIEWPORT A (PRIMARY) -->
+                <div class="visualizer-viewport" id="viewport-primary">
+                    <div class="viewport-header">
+                        <h3 id="label-viewport-title-primary">Bubble Sort</h3>
+                        <div class="telemetry">
+                            <span>Comps: <strong id="tel-comps-primary" class="glow-text">0</strong></span>
+                            <span>Swaps/Writes: <strong id="tel-swaps-primary" class="glow-text">0</strong></span>
+                            <span>Time: <strong id="tel-time-primary" class="glow-text">0ms</strong></span>
+                        </div>
+                    </div>
+                    <div class="bars-container string-mode" id="bars-container-primary">
+                        <!-- Dynamic tiles/bars injected here -->
+                    </div>
+                </div>
+
+                <!-- VIEWPORT B (SECONDARY - HIDDEN BY DEFAULT) -->
+                <div class="visualizer-viewport hidden" id="viewport-secondary">
+                    <div class="viewport-header">
+                        <h3 id="label-viewport-title-secondary">Quick Sort</h3>
+                        <div class="telemetry">
+                            <span>Comps: <strong id="tel-comps-secondary" class="glow-text">0</strong></span>
+                            <span>Swaps/Writes: <strong id="tel-swaps-secondary" class="glow-text">0</strong></span>
+                            <span>Time: <strong id="tel-time-secondary" class="glow-text">0ms</strong></span>
+                        </div>
+                    </div>
+                    <div class="bars-container string-mode" id="bars-container-secondary">
+                        <!-- Dynamic tiles/bars injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. DETAILED EDUCATION & CODE TRACER AREA -->
+            <div class="details-stage">
+                <!-- PANEL A: CODE TRACER (DEFAULT) -->
+                <div class="card code-tracer-card" id="card-tracer">
+                    <div class="card-header">
+                        <h3>Algorithm Live Tracer</h3>
+                        <span class="badge">JavaScript</span>
+                    </div>
+                    <div class="card-body code-body">
+                        <pre><code id="code-tracer-pre">
+<!-- Dynamic code lines loaded here -->
+                        </code></pre>
+                    </div>
+                </div>
+
+                <!-- PANEL B: ALGORITHM COMPLEXITY DETAIL CARD (DEFAULT) -->
+                <div class="card complexity-card" id="card-complexity">
+                    <div class="card-header">
+                        <h3>Algorithm Profile</h3>
+                        <span class="badge text-orange" id="info-algo-name">Bubble Sort</span>
+                    </div>
+                    <div class="card-body info-body">
+                        <div class="complexity-metrics">
+                            <div class="metric-box">
+                                <span>Best Case</span>
+                                <strong id="info-best-case" class="glow-text">O(N)</strong>
+                            </div>
+                            <div class="metric-box">
+                                <span>Average Case</span>
+                                <strong id="info-avg-case" class="glow-text">O(N²)</strong>
+                            </div>
+                            <div class="metric-box">
+                                <span>Worst Case</span>
+                                <strong id="info-worst-case" class="glow-text">O(N²)</strong>
+                            </div>
+                            <div class="metric-box">
+                                <span>Space Complexity</span>
+                                <strong id="info-space-complexity" class="glow-text">O(1)</strong>
+                            </div>
+                        </div>
+
+                        <div class="algorithm-details-content">
+                            <h4>Working Description</h4>
+                            <p id="info-algo-working">Repeatedly steps through the list, compares adjacent elements, and swaps them if they are in the wrong order. This pass through the list is repeated until the list is sorted.</p>
+                            
+                            <h4>Real-world Uses</h4>
+                            <p id="info-algo-uses">Mainly used for educational purposes due to its simplicity. Useful when the list is already almost sorted (O(N) time) or in computer graphics for detecting tiny anomalies.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL C: CODE STUDIO EDITOR CARD (STUDIO MODE ONLY - HIDDEN BY DEFAULT) -->
+                <div class="card code-studio-card hidden" id="card-studio-editor">
+                    <div class="card-header">
+                        <h3>Custom Algorithm Editor</h3>
+                        <div class="ide-controls">
+                            <select class="custom-select short" id="select-studio-lang" style="width: auto; min-width: 130px; padding: 4px 28px 4px 8px;">
+                                <option value="js">JavaScript</option>
+                                <option value="python">Python</option>
+                                <option value="cpp">C++</option>
+                                <option value="java">Java</option>
+                            </select>
+                            <button class="btn-action accent" id="btn-studio-run" style="padding: 4px 10px; font-size: 0.7rem; border-radius: 6px;">Compile & Run</button>
+                        </div>
+                    </div>
+                    <div class="card-body code-body ide-editor-body" style="position: relative;">
+                        <div id="editor-readonly-banner" class="readonly-banner hidden">
+                            <span>Read-Only Reference Mode (JS compiler only)</span>
+                        </div>
+                        <textarea class="editor-textarea" id="studio-editor" spellcheck="false">// Write your custom sorting algorithm in JavaScript here!
+// Use the API helper functions on the right.
+
+let n = size();
+for (let i = 0; i < n - 1; i++) {
+  for (let j = 0; j < n - i - 1; j++) {
+    // compare(j, j+1) checks if elements need swapping
+    if (compare(j, j + 1)) {
+      // swap(j, j+1) swaps their positions
+      swap(j, j + 1);
+    }
+  }
+}</textarea>
+                    </div>
+                </div>
+
+                <!-- PANEL D: CODE STUDIO API GUIDE & OUTPUT CONSOLE (STUDIO MODE ONLY - HIDDEN BY DEFAULT) -->
+                <div class="card code-studio-console-card hidden" id="card-studio-guide">
+                    <div class="card-header">
+                        <h3>API Instructions & Console</h3>
+                        <span class="badge text-orange">Output Console</span>
+                    </div>
+                    <div class="card-body info-body studio-panel-body">
+                        <div class="api-reference-grid">
+                            <div class="api-item"><code>size()</code> ➔ Array size</div>
+                            <div class="api-item"><code>compare(i, j)</code> ➔ Checks <code>arr[i] &gt; arr[j]</code></div>
+                            <div class="api-item"><code>swap(i, j)</code> ➔ Swaps index <code>i</code> & <code>j</code></div>
+                            <div class="api-item"><code>get(i)</code> ➔ Value at index <code>i</code></div>
+                            <div class="api-item"><code>set(i, val)</code> ➔ Overwrites <code>arr[i]</code> with <code>val</code></div>
+                        </div>
+
+                        <div class="console-log-box">
+                            <h4>Compilation Output</h4>
+                            <div class="console-line" id="studio-console-output">Console ready. Click 'Compile & Run' to execute custom code on the active array.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/algorithms.js"></script>
+    <script src="js/visualizer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
